@@ -4,7 +4,10 @@ import { createTestDatabase } from './test-database.mjs'
 
 let db
 let revealedRevue
+let unrevealedRevue
 let hiddenRevue
+let unscheduledRevue
+let scheduledRevealRevue
 let editor
 let member
 let other
@@ -31,22 +34,30 @@ before(async () => {
   const revues = await db.query(`
     insert into public.revues (year, slug, visible_from, name_reveal_at) values
       (2025, 'published', now() - interval '1 day', now() - interval '1 day'),
-      (2026, 'unrevealed', now() - interval '1 day', now() + interval '1 day')
+      (2026, 'unrevealed', now() - interval '1 day', null),
+      (2027, 'hidden', now() + interval '1 day', now() + interval '1 day'),
+      (2028, 'unscheduled', null, null),
+      (2029, 'scheduled-reveal', now() - interval '1 day', now() + interval '1 day')
     returning id
   `)
-  ;[revealedRevue, hiddenRevue] = revues.rows.map((row) => row.id)
+  ;[revealedRevue, unrevealedRevue, hiddenRevue, unscheduledRevue, scheduledRevealRevue] = revues.rows.map((row) => row.id)
   await db.query(`
     insert into public.revue_leaders (revue_id, name, role, sort_order) values
-      ($1, 'Testperson', 'Revysjef', 1), ($2, 'Skjult testperson', 'Revysjef', 1)
-  `, [revealedRevue, hiddenRevue])
+      ($1, 'Testperson', 'Revysjef', 1), ($2, 'Synlig leder', 'Revysjef', 1),
+      ($3, 'Skjult leder', 'Revysjef', 1), ($4, 'Upublisert leder', 'Revysjef', 1),
+      ($5, 'Synlig fremtidig leder', 'Revysjef', 1)
+  `, [revealedRevue, unrevealedRevue, hiddenRevue, unscheduledRevue, scheduledRevealRevue])
+  await db.query(`insert into public.revue_details (revue_id, name) values ($1, 'Hemmelig tema'), ($2, 'Annet hemmelig tema')`, [unrevealedRevue, scheduledRevealRevue])
 })
 
 after(async () => { await db?.close() })
 
-test('anonymous visitors see leaders only after the revue name is revealed', async () => {
+test('anonymous visitors see leaders of visible revues before the name is revealed', async () => {
   await as('anon', null, async () => {
-    const rows = (await db.query('select name from public.revue_leaders')).rows
-    assert.deepEqual(rows.map((row) => row.name), ['Testperson'])
+    const rows = (await db.query('select name from public.revue_leaders order by name')).rows
+    assert.deepEqual(rows.map((row) => row.name), ['Synlig fremtidig leder', 'Synlig leder', 'Testperson'])
+    const details = await db.query('select name from public.revue_details')
+    assert.equal(details.rows.length, 0)
     await assert.rejects(db.query(
       `insert into public.revue_leaders (revue_id, name, role) values ($1, 'Uvedkommende', 'Revysjef')`,
       [revealedRevue],
@@ -57,8 +68,10 @@ test('anonymous visitors see leaders only after the revue name is revealed', asy
 test('ordinary signed-in users cannot see hidden leaders or edit leaders', async () => {
   for (const user of [member, other]) {
     await as('authenticated', user, async () => {
-      const rows = (await db.query('select name from public.revue_leaders')).rows
-      assert.deepEqual(rows.map((row) => row.name), ['Testperson'])
+      const rows = (await db.query('select name from public.revue_leaders order by name')).rows
+      assert.deepEqual(rows.map((row) => row.name), ['Synlig fremtidig leder', 'Synlig leder', 'Testperson'])
+      const details = await db.query('select name from public.revue_details')
+      assert.equal(details.rows.length, 0)
       await assert.rejects(db.query(
         `insert into public.revue_leaders (revue_id, name, role) values ($1, 'Uvedkommende', 'Revysjef')`,
         [revealedRevue],
@@ -74,12 +87,12 @@ test('ordinary signed-in users cannot see hidden leaders or edit leaders', async
 test('editors can see and manage leaders for an unrevealed revue', async () => {
   await as('authenticated', editor, async () => {
     const rows = (await db.query('select name from public.revue_leaders order by name')).rows
-    assert.equal(rows.length, 2)
-    const result = await db.query(`update public.revue_leaders set role = 'Nestsjef' where revue_id = $1`, [hiddenRevue])
+    assert.equal(rows.length, 5)
+    const result = await db.query(`update public.revue_leaders set role = 'Nestsjef' where revue_id = $1`, [unrevealedRevue])
     assert.equal(result.affectedRows, 1)
     const inserted = await db.query(
       `insert into public.revue_leaders (revue_id, name, role) values ($1, 'Ny leder', 'PR-sjef') returning id`,
-      [hiddenRevue],
+      [unrevealedRevue],
     )
     const deleted = await db.query('delete from public.revue_leaders where id = $1', [inserted.rows[0].id])
     assert.equal(deleted.affectedRows, 1)
@@ -88,7 +101,7 @@ test('editors can see and manage leaders for an unrevealed revue', async () => {
 
 test('migration adds the initial board to an existing revue', async () => {
   const { db: upgraded } = await createTestDatabase(undefined, async (database, file) => {
-    if (file.endsWith('_revue_leaders.sql')) {
+    if (file.endsWith('20261203195721_revue_leaders.sql')) {
       await database.exec(`
         insert into public.revues (year, slug, visible_from, name_reveal_at)
         values (2024, 'existing-2024', now(), now()),
