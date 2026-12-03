@@ -23,7 +23,7 @@ To tidligere hjelpetabeller er slått sammen: YouTube-ID ligger på `video_sourc
 
 - `profiles.role` styrer redaksjon og moderering. En vanlig bruker kan lese egen profil og endre visningsnavn/avatar, men ikke rolle eller verifisering.
 - Synlig revy og avslørt navn er ulike tidspunkt: `revues.visible_from` og `name_reveal_at`. `revue_details` og publiserte videokilder følger navneslippet.
-- `revue_leaders` inneholder navn, verv og sortering for revystyret. Radene følger navneslippet og kan redigeres av redaktører; ikke legg inn kontaktopplysninger eller medlemslister.
+- `revue_leaders` inneholder navn, verv og sortering for revystyret. Radene er synlige når revyen er synlig, uavhengig av navneslippet, og kan redigeres av redaktører; ikke legg inn kontaktopplysninger eller medlemslister.
 - `shows`, `ticket_links` og `streams` har egne synlighetsvinduer. Kjøpt rett avslører ikke en upublisert sending.
 - `revue_videos.published_at`, `video_sources.published_at`, kildeklarering og `revue_playlists.published_at` beskytter fremtidige lenker. Upubliserte eller ikke-klare YouTube-ID-er returneres ikke offentlig.
 - Redaktører kan se/redigere redaksjonelt innhold og slette YouTube-kilder. Cloudflare-ID-er er bare lesbare for admin/service role; ekstern opprydding krever serveroperasjon.
