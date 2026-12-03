@@ -51,7 +51,7 @@ Når vi bestemmer noe, skriv inn **hva vi valgte, hvorfor og hva som fortsatt er
 | Lagre bilder og andre aktuelle filer i Cloudflare R2 | Valgt lagringsløsning for v2 | Besluttet |
 | Bruke `/om-oss`, `/grupper`, `/ledere`, `/galleri`, `/revyer`, `/livestream` og `/kontakt` som første offentlige sidekart | Bevarer de viktigste gamle sidene og gir teamet noe konkret å videreutvikle | Første utkast |
 | Bruke Cloudflare Stream til livestream | Valgt løsning for sending og avspilling | Besluttet |
-| Velge betalingsleverandør og utbetalingsoppsett | Må avklares med økans (CC) før implementasjonen låses | Åpent |
+| Bruke Stripe til betaling | Planen er formidlet til økans. Konto, avtale, betalingsmåter og utbetalingsoppsett må fortsatt avklares i [#120](https://github.com/abakus-ntnu/abakusrevyen/issues/120) | Planlagt |
 
 Endres en beslutning, oppdater raden og skriv kort hvorfor. Større tekniske valg kan få et eget dokument i `docs/decisions/` senere.
 
