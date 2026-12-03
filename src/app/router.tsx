@@ -1,6 +1,8 @@
 import { Navigate, createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/app-layout'
 import { AboutPage } from '@/pages/about/AboutPage'
+import { BlogPage } from '@/pages/blog/BlogPage'
+import { PostPage } from '@/pages/blog/PostPage'
 import { ContactPage } from '@/pages/contact/ContactPage'
 import { ErrorPage } from '@/pages/error/ErrorPage'
 import { GalleryPage } from '@/pages/gallery/GalleryPage'
@@ -43,6 +45,16 @@ export const router = createBrowserRouter([
         path: 'galleri',
         element: <GalleryPage />,
         handle: { title: 'Galleri' },
+      },
+      {
+        path: 'blogg',
+        element: <BlogPage />,
+        handle: { title: 'Blogg' },
+      },
+      {
+        path: 'blogg/:slug',
+        element: <PostPage />,
+        handle: { title: 'Blogginnlegg' },
       },
       {
         path: 'revyer',

@@ -5,6 +5,8 @@ import { ArrowUpRight, ChevronDown, Clapperboard, Expand, HelpCircle, LockKeyhol
 import { Button } from '@/components/ui/button'
 import { ChatPreview } from '@/features/chat/components/chat-preview'
 import { getMediaUrl } from '@/features/media/media-url'
+import { StreamList } from '@/features/streams/components/stream-list'
+import { useStreams } from '@/features/streams/hooks/use-streams'
 import { cn } from '@/lib/utils'
 import { previewStates, viewingQuestions, type PreviewState } from './preview-states'
 import './livestream.css'
@@ -12,6 +14,7 @@ import './livestream.css'
 const stageImage = getMediaUrl('images/gallery/skal_skal_ikke/IMG_1056.webp')
 
 export function LivestreamPage() {
+  const { state: streamsState, refresh: refreshStreams } = useStreams()
   const [previewState, setPreviewState] = useState<PreviewState>('waiting')
   const [isTheater, setIsTheater] = useState(false)
   const [showChat, setShowChat] = useState(true)
@@ -117,7 +120,7 @@ export function LivestreamPage() {
             <div className="flex size-12 shrink-0 items-center justify-center rounded-full border bg-background sm:size-14"><img src={getMediaUrl('images/revy-logo.webp')} alt="" className="size-8 sm:size-9" /></div>
             <div className="min-w-0 flex-1">
               <h1 className="font-heading text-xl font-semibold tracking-tight sm:text-2xl">Abakusrevyen livestream</h1>
-              <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><StateIcon className="size-3.5" aria-hidden="true" />{previewState === 'waiting' || previewState === 'purchase' ? 'Neste sendetid annonseres her' : state.status}</p>
+              <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><StateIcon className="size-3.5" aria-hidden="true" />{previewState === 'waiting' || previewState === 'purchase' ? 'Se sendetider under «Om sendingen»' : state.status}</p>
             </div>
           </header>
         </div>
@@ -132,7 +135,7 @@ export function LivestreamPage() {
         <div className="min-w-0">
           <section aria-labelledby="broadcast-info-title" className="border-b pb-6">
             <h2 id="broadcast-info-title" className="text-base font-semibold">Om sendingen</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Sendetid, pris og informasjon om opptak legges ut før neste forestilling.</p>
+            <StreamList state={streamsState} onRetry={refreshStreams} />
             <Link to="/revyer" className="mt-5 inline-block rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">Se tidligere revyer</Link>
           </section>
           <section aria-labelledby="viewing-help-title" className="pt-5">

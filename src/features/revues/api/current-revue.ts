@@ -1,5 +1,6 @@
 import { getMediaUrl } from '@/features/media/media-url'
-import { revueVideoColumns, toRevueVideos, type RevueVideo } from '@/features/revues/api/videos'
+import { publishedPlaylistId, revueVideoColumns, selectRevueVideos, toRevueVideos, type RevueVideo } from '@/features/revues/api/videos'
+import { isRevuePreview } from '@/features/revues/api/visibility'
 import { getSupabaseClient } from '@/lib/supabase/client'
 
 export type CurrentRevue = {
@@ -8,6 +9,7 @@ export type CurrentRevue = {
   slug: string
   teaser: string | null
   nameRevealAt: string | null
+  isPreview: boolean
   /** Null until the name is revealed. */
   details: {
     name: string
@@ -27,25 +29,23 @@ export type CurrentRevue = {
 // The revue marked is_current. RLS hides the details before the reveal and unpublished videos.
 export async function getCurrentRevue(): Promise<CurrentRevue | null> {
   const supabase = getSupabaseClient()
-  if (!supabase) return null
+  if (!supabase) throw new Error('Supabase is not configured.')
 
   const { data, error } = await supabase
     .from('revues')
-    .select(`id, year, slug, teaser, name_reveal_at,
+    .select(`id, year, slug, teaser, visible_from, name_reveal_at,
       revue_details(name, tagline, description, poster_path, full_video_id, act_one_video_id, act_two_video_id, featured_video_id),
-      revue_videos(${revueVideoColumns}), revue_playlists(youtube_playlist_id)`)
+      revue_videos(${revueVideoColumns}), revue_playlists(youtube_playlist_id, published_at)`)
     .eq('is_current', true)
     .maybeSingle()
   if (error) throw error
   if (!data) return null
 
   const details = data.revue_details
-  const playlistId = data.revue_playlists?.youtube_playlist_id ?? null
-  const videos = toRevueVideos(data.revue_videos, playlistId)
-  const findVideo = (id: string | null | undefined) => videos.find((video) => video.id === id) ?? null
-  const mainVideos = [details?.full_video_id, details?.act_one_video_id, details?.act_two_video_id]
-    .map(findVideo)
-    .filter((video) => video !== null)
+  const playlistId = publishedPlaylistId(data.revue_playlists)
+  const preview = isRevuePreview(data.visible_from, data.name_reveal_at, details !== null)
+  const videos = toRevueVideos(data.revue_videos, playlistId, preview)
+  const { mainVideos, featuredVideo } = selectRevueVideos(videos, details)
 
   return {
     id: data.id,
@@ -53,6 +53,7 @@ export async function getCurrentRevue(): Promise<CurrentRevue | null> {
     slug: data.slug,
     teaser: data.teaser,
     nameRevealAt: data.name_reveal_at,
+    isPreview: preview,
     details: details ? {
       name: details.name,
       tagline: details.tagline,
@@ -61,7 +62,7 @@ export async function getCurrentRevue(): Promise<CurrentRevue | null> {
     } : null,
     videos,
     mainVideos,
-    featuredVideo: findVideo(details?.featured_video_id),
+    featuredVideo,
     playlistUrl: playlistId ? `https://www.youtube.com/playlist?list=${playlistId}` : null,
   }
 }

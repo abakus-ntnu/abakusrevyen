@@ -1,37 +1,20 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useReducer, useRef } from 'react'
 import { PageContainer } from '@/components/layout/page-container'
 import { listAlbums, type GalleryAlbum } from '@/features/gallery/api/gallery'
 import { PhotoViewer } from '@/features/gallery/PhotoViewer'
 import { viewerReducer } from '@/features/gallery/viewer-state'
-
-type GalleryState =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; albums: GalleryAlbum[] }
+import { useResource } from '@/hooks/use-resource'
 
 function isPreview(album: GalleryAlbum) {
   return !album.publishedAt || Date.parse(album.publishedAt) > Date.now()
 }
 
 export function GalleryPage() {
-  const [state, setState] = useState<GalleryState>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
+  const { state, retry } = useResource(listAlbums)
   const [viewer, dispatch] = useReducer(viewerReducer, null)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    let active = true
-    listAlbums().then(
-      (albums) => { if (active) setState({ status: 'ready', albums }) },
-      (error) => {
-        console.error('Failed to load gallery', error)
-        if (active) setState({ status: 'error' })
-      },
-    )
-    return () => { active = false }
-  }, [attempt])
-
-  const albums = state.status === 'ready' ? state.albums : []
+  const albums = state.status === 'ready' ? state.data : []
   const groupPhotos = albums.find((album) => album.slug === 'gruppebilder')
   const sections = albums.filter((album) => album.slug !== 'gruppebilder')
 
@@ -41,10 +24,7 @@ export function GalleryPage() {
       {state.status === 'error' && (
         <div role="alert">
           <p>Vi fikk ikke hentet bildene akkurat nå.</p>
-          <button type="button" className="mt-2 text-primary underline" onClick={() => {
-            setState({ status: 'loading' })
-            setAttempt((value) => value + 1)
-          }}>Prøv igjen</button>
+          <button type="button" className="mt-2 text-primary underline" onClick={retry}>Prøv igjen</button>
         </div>
       )}
       {state.status === 'ready' && albums.length === 0 && (

@@ -7,7 +7,7 @@ import { getMediaUrl } from '@/features/media/media-url'
 import { cn } from '@/lib/utils'
 
 const desktopNavigation = primaryNavigation.filter(({ href }) =>
-  ['/om-oss', '/galleri', '/revyer'].includes(href),
+  ['/om-oss', '/galleri', '/revyer', '/blogg'].includes(href),
 )
 
 function DesktopLink({ href, label }: { href: string; label: string }) {

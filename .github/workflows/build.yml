@@ -41,5 +41,11 @@ jobs:
         run: pnpm lint
       - name: Gallery tests
         run: pnpm test:gallery
+      - name: Blog tests
+        run: pnpm test:blog
+      - name: Stream tests
+        run: pnpm test:streams
+      - name: Settings tests
+        run: pnpm test:settings
       - name: Production build
         run: pnpm build

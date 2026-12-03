@@ -31,15 +31,20 @@ pnpm lint
 pnpm test:gallery
 pnpm test:db
 pnpm test:revue-content
+pnpm test:blog
+pnpm test:streams
+pnpm test:settings
 pnpm build
 pnpm preview
 pnpm exec supabase --version
 
-# Kjør typekontroll, lint, galleri- og revytester og bygg i én omgang
+# Kjør typekontroll, lint, innholdstester og bygg i én omgang
 pnpm check
 ```
 
 `pnpm-lock.yaml` sørger for at alle får de samme avhengighetene. Det finnes ingen kommando for publisering til produksjon her ennå. CI sjekker bare endringer som sendes til `v2`, og pull requests som skal inn i `v2`.
+
+Forsiden, revyarkivet, galleriet, bloggen og sendingslisten henter innhold fra Supabase. Leseforespørsler bruker ikke delt hurtigbuffer mellom brukere; sidene viser feil og mulighet for å prøve igjen når innhold ikke kan hentes. Tilgang til upublisert innhold styres av databasens tilgangsregler, og tilgjengelig forhåndsvisning merkes. Innlogging, kjøp og faktisk videoavspilling for livestream er ikke koblet til ennå.
 
 ## Videre lesing
 
