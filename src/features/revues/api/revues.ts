@@ -1,4 +1,5 @@
 import { getMediaUrl } from '@/features/media/media-url'
+import { revueVideoColumns, toRevueVideos } from '@/features/revues/api/videos'
 import { getSupabaseClient } from '@/lib/supabase/client'
 
 export type Revue = {
@@ -17,23 +18,15 @@ export async function listRevues(): Promise<Revue[]> {
 
   const { data, error } = await supabase
     .from('revues')
-    .select('year, revue_details(name, poster_path), revue_videos(title, kind, sort_order, video_sources(youtube_video_id)), revue_playlists(youtube_playlist_id)')
+    .select(`year, revue_details(name, poster_path), revue_videos(${revueVideoColumns}), revue_playlists(youtube_playlist_id)`)
     .order('year', { ascending: false })
   if (error) throw error
 
-  return data.flatMap(({ year, revue_details: details, revue_videos: videos, revue_playlists: playlist }) => {
-    if (!details) return []
-    // Opening a video inside the playlist lets visitors continue to the sketches.
-    const listParam = playlist ? `&list=${playlist.youtube_playlist_id}` : ''
-    return [{
-      year,
-      title: details.name,
-      logo: details.poster_path ? getMediaUrl(details.poster_path) : null,
-      videos: videos
-        .toSorted((a, b) => a.sort_order - b.sort_order)
-        .flatMap((video) => video.video_sources.flatMap(({ youtube_video_id: id }) => id
-          ? [{ label: videoLabels[video.kind] ?? video.title, url: `https://www.youtube.com/watch?v=${id}${listParam}` }]
-          : [])),
-    }]
-  })
+  return data.flatMap(({ year, revue_details: details, revue_videos: videos, revue_playlists: playlist }) => details ? [{
+    year,
+    title: details.name,
+    logo: details.poster_path ? getMediaUrl(details.poster_path) : null,
+    videos: toRevueVideos(videos, playlist?.youtube_playlist_id)
+      .map((video) => ({ label: videoLabels[video.kind] ?? video.title, url: video.url })),
+  }] : [])
 }

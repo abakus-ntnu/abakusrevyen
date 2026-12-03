@@ -52,3 +52,8 @@ insert into public.revue_playlists (revue_id, youtube_playlist_id, published_at)
 select id, 'PLeAA7WakWMJqRvvVc10B9Pr5o_UG18xuX', make_timestamptz(2026, 3, 1, 12, 0, 0, 'Europe/Oslo')
 from public.revues where year = 2026
 on conflict (revue_id) do nothing;
+
+-- The revue being made now. The name, teaser and reveal time are set by editors when they are decided.
+insert into public.revues (year, slug, visible_from, is_current)
+values (2027, '2027', now(), not exists (select 1 from public.revues where is_current))
+on conflict (year) do nothing;
