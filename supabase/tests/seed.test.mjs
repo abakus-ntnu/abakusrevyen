@@ -15,12 +15,14 @@ const rows = (await db.query(`
   join public.revue_videos v on v.revue_id = r.id
   join public.video_sources s on s.video_id = v.id
   group by r.year, d.name order by r.year`)).rows
+const playlists = (await db.query(`select youtube_playlist_id from public.revue_playlists`)).rows
 await db.close()
 
 const failures = [
   rows.length !== 10 && `expected 10 public revues, got ${rows.length}`,
   rows[0]?.sources !== 2 && '2017 should have two acts',
   rows.at(-1)?.sources !== 1 && '2026 should have one full video',
+  playlists.length !== 1 && `expected the 2026 playlist to be public, got ${playlists.length}`,
 ].filter(Boolean)
 console.log(failures.length ? failures.join('\n') : 'seed: 10 revues readable by anon')
 process.exit(failures.length ? 1 : 0)

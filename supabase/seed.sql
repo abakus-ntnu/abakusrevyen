@@ -46,3 +46,9 @@ begin
     where d.revue_id = revue;
   end loop;
 end $$;
+
+-- Separate from the loop so it is also added to revues seeded before the playlist existed.
+insert into public.revue_playlists (revue_id, youtube_playlist_id, published_at)
+select id, 'PLeAA7WakWMJqRvvVc10B9Pr5o_UG18xuX', make_timestamptz(2026, 3, 1, 12, 0, 0, 'Europe/Oslo')
+from public.revues where year = 2026
+on conflict (revue_id) do nothing;
