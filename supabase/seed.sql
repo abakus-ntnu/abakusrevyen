@@ -29,6 +29,8 @@ begin
     insert into public.revue_details (revue_id, name, poster_path)
       values (revue, r.name, 'images/revy_logoer/' || r.logo);
 
+    perform private.seed_initial_revue_leaders(revue);
+
     for v in select * from jsonb_array_elements(r.videos::jsonb) loop
       insert into public.revue_videos (revue_id, title, kind, sort_order, published_at)
         values (revue,
@@ -45,6 +47,14 @@ begin
       act_two_video_id = (select id from public.revue_videos where revue_id = revue and kind = 'act_2')
     where d.revue_id = revue;
   end loop;
+
+  -- The current revue has no public name or details until editors reveal them.
+  insert into public.revues (year, slug, visible_from, is_current)
+  values (2027, '2027', now(), not exists (select 1 from public.revues where is_current))
+  on conflict (year) do nothing returning id into revue;
+  if found then
+    perform private.seed_initial_revue_leaders(revue);
+  end if;
 end $$;
 
 -- Separate from the loop so it is also added to revues seeded before the playlist existed.
@@ -52,8 +62,3 @@ insert into public.revue_playlists (revue_id, youtube_playlist_id, published_at)
 select id, 'PLeAA7WakWMJqRvvVc10B9Pr5o_UG18xuX', make_timestamptz(2026, 3, 1, 12, 0, 0, 'Europe/Oslo')
 from public.revues where year = 2026
 on conflict (revue_id) do nothing;
-
--- The revue being made now. The name, teaser and reveal time are set by editors when they are decided.
-insert into public.revues (year, slug, visible_from, is_current)
-values (2027, '2027', now(), not exists (select 1 from public.revues where is_current))
-on conflict (year) do nothing;

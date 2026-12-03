@@ -627,6 +627,45 @@ export type Database = {
           },
         ]
       }
+      revue_leaders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          revue_id: string
+          role: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          revue_id: string
+          role: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          revue_id?: string
+          role?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revue_leaders_revue_id_fkey"
+            columns: ["revue_id"]
+            isOneToOne: false
+            referencedRelation: "revues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       revue_member_groups: {
         Row: {
           lego_group_id: string

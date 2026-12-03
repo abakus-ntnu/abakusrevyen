@@ -4,7 +4,23 @@ import { createTestDatabase } from './test-database.mjs'
 const { db } = await createTestDatabase()
 const seed = readFileSync(new URL('../seed.sql', import.meta.url), 'utf8')
 await db.exec(seed)
+
+const leaderCounts = (await db.query(`
+  select r.year, count(l.id)::int as leaders
+  from public.revues r left join public.revue_leaders l on l.revue_id = r.id
+  group by r.year order by r.year`)).rows
+const editable = (await db.query(`
+  select l.id from public.revue_leaders l join public.revues r on r.id = l.revue_id
+  where r.year = 2025 order by l.sort_order limit 1`)).rows[0]
+if (editable) await db.query(`update public.revue_leaders set name = 'Redigert testnavn' where id = $1`, [editable.id])
+await db.exec(`
+  delete from public.revue_leaders
+  where revue_id = (select id from public.revues where year = 2026)`)
 await db.exec(seed) // must be safe to re-run
+const updated = editable && (await db.query(`select name from public.revue_leaders where id = $1`, [editable.id])).rows[0]
+const deleted = (await db.query(`
+  select count(*)::int as count from public.revue_leaders l
+  join public.revues r on r.id = l.revue_id where r.year = 2026`)).rows[0]
 
 // Read the archive the way the website does: as an anonymous visitor through RLS.
 await db.exec('set role anon')
@@ -23,6 +39,12 @@ const current = (await db.query(`
 await db.close()
 
 const failures = [
+  (leaderCounts.find((row) => row.year === 2017)?.leaders !== 0 ||
+    leaderCounts.find((row) => row.year === 2018)?.leaders !== 10 ||
+    leaderCounts.find((row) => row.year === 2027)?.leaders !== 14) &&
+    'expected confirmed boards for 2018 and 2027, with no guessed 2017 board',
+  (!editable || updated?.name !== 'Redigert testnavn' || deleted.count !== 0) &&
+    're-running the seed should preserve edited and deleted board entries',
   rows.length !== 10 && `expected 10 public revues, got ${rows.length}`,
   rows[0]?.sources !== 2 && '2017 should have two acts',
   rows.at(-1)?.sources !== 1 && '2026 should have one full video',
