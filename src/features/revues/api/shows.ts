@@ -27,7 +27,7 @@ export type TicketLinks = {
 // Visible shows in time order. RLS hides shows before their visible_from.
 export async function listShows(revueId: string): Promise<Show[]> {
   const supabase = getSupabaseClient()
-  if (!supabase) return []
+  if (!supabase) throw new Error('Supabase is not configured.')
 
   const { data, error } = await supabase
     .from('shows')
@@ -52,7 +52,7 @@ export async function listShows(revueId: string): Promise<Show[]> {
 export async function listTicketLinks(revueId: string): Promise<TicketLinks> {
   const links: TicketLinks = { forRevue: [], byShowId: {} }
   const supabase = getSupabaseClient()
-  if (!supabase) return links
+  if (!supabase) throw new Error('Supabase is not configured.')
 
   const { data, error } = await supabase
     .from('ticket_links')

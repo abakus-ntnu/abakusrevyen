@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { CircleUserRound, ContactRound, Drama, Images, Info, Radio, Users } from 'lucide-react'
+import { CircleUserRound, ContactRound, Drama, Images, Info, Newspaper, Radio, Users } from 'lucide-react'
 
 export type NavigationItem = {
   label: string
@@ -13,6 +13,7 @@ export const primaryNavigation: NavigationItem[] = [
   { label: 'Ledere', href: '/ledere', icon: ContactRound },
   { label: 'Bildegalleri', href: '/galleri', icon: Images },
   { label: 'Tidligere revyer', href: '/revyer', icon: Drama },
+  { label: 'Blogg', href: '/blogg', icon: Newspaper },
 ]
 
 export const utilityNavigation: NavigationItem[] = [
