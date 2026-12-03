@@ -8,6 +8,7 @@ const originalUrl = process.env.VITE_SUPABASE_URL
 const originalKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
 let server
 let gallery
+let viewer
 let responseStatus = 200
 
 const albums = [{
@@ -42,6 +43,7 @@ before(async () => {
     resolve: { alias: { '@': fileURLToPath(new URL('../../../', import.meta.url)) } },
   })
   gallery = await server.ssrLoadModule('/src/features/gallery/api/gallery.ts')
+  viewer = await server.ssrLoadModule('/src/features/gallery/viewer-state.ts')
 })
 
 after(async () => {
@@ -74,4 +76,25 @@ test('database failures are propagated rather than reported as an empty gallery'
   } finally {
     responseStatus = 200
   }
+})
+
+test('viewer opens a photo and navigates only within its album', () => {
+  const album = { title: 'Testalbum', photos: [{ id: 'one' }, { id: 'two' }] }
+  const open = viewer.viewerReducer(null, { type: 'open', album, index: 0 })
+  assert.equal(open.album.photos[open.index].id, 'one')
+  assert.equal(viewer.viewerReducer(open, { type: 'previous' }).index, 0)
+  const next = viewer.viewerReducer(open, { type: 'next' })
+  assert.equal(next.album.photos[next.index].id, 'two')
+  assert.equal(viewer.viewerReducer(next, { type: 'next' }).index, 1)
+  assert.equal(viewer.viewerReducer(next, { type: 'previous' }).index, 0)
+})
+
+test('viewer resets zoom when navigating and closes', () => {
+  const album = { title: 'Testalbum', photos: [{ id: 'one' }, { id: 'two' }] }
+  const open = viewer.viewerReducer(null, { type: 'open', album, index: 0 })
+  const zoomed = viewer.viewerReducer(open, { type: 'toggle-zoom' })
+  assert.equal(zoomed.zoomed, true)
+  assert.equal(viewer.viewerReducer(zoomed, { type: 'next' }).zoomed, false)
+  assert.equal(viewer.viewerReducer(zoomed, { type: 'toggle-zoom' }).zoomed, false)
+  assert.equal(viewer.viewerReducer(zoomed, { type: 'close' }), null)
 })

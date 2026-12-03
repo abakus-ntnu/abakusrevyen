@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { PageContainer } from '@/components/layout/page-container'
 import { listAlbums, type GalleryAlbum } from '@/features/gallery/api/gallery'
+import { PhotoViewer } from '@/features/gallery/PhotoViewer'
+import { viewerReducer } from '@/features/gallery/viewer-state'
 
 type GalleryState =
   | { status: 'loading' }
@@ -14,6 +16,8 @@ function isPreview(album: GalleryAlbum) {
 export function GalleryPage() {
   const [state, setState] = useState<GalleryState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [viewer, dispatch] = useReducer(viewerReducer, null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     let active = true
@@ -68,14 +72,18 @@ export function GalleryPage() {
           </div>
           {isPreview(album) && <p className="mb-3 text-sm text-muted-foreground">Forhåndsvisning</p>}
           <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
-            {album.photos.map((photo) => (
-              <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer" aria-label={photo.altText || `Se bilde fra ${album.title}`} className="group mb-3 block break-inside-avoid overflow-hidden rounded-xl bg-muted">
+            {album.photos.map((photo, index) => (
+              <button key={photo.id} type="button" aria-label={photo.altText ? `Se bildet: ${photo.altText}` : `Se bilde fra ${album.title}`} className="group mb-3 block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-xl bg-muted" onClick={(event) => {
+                triggerRef.current = event.currentTarget
+                dispatch({ type: 'open', album, index })
+              }}>
                 <img src={photo.url} alt={photo.altText ?? `Bilde fra ${album.title}`} loading="lazy" className="w-full transition duration-300 group-hover:scale-[1.03]" />
-              </a>
+              </button>
             ))}
           </div>
         </section>
       ))}
+      <PhotoViewer viewer={viewer} dispatch={dispatch} triggerRef={triggerRef} />
     </PageContainer>
   )
 }
