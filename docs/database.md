@@ -41,6 +41,8 @@ Realtime leverer `message`, `message_hidden` og `message_restored` til private `
 
 Gallerialbum og innlegg har publiseringstid; bildefiler ligger i R2 og databasen lagrer filstier. Publiserte filer i en offentlig bucket kan åpnes av alle som kjenner adressen. Ikke bruk skjulte databaserader som beskyttelse for private medier. Se [medielagring](media-storage.md).
 
+Galleriet henter album og bilder fra `gallery_albums` og `gallery_photos`. Albumet med slug `gruppebilder` vises i det egne feltet øverst; de andre vises som bildeseksjoner. Rekkefølgen styres av `sort_order`, og bildetekst og alternativ tekst lagres per bilde. Seeden legger inn eksisterende offentlige bilder bare når albumet mangler; senere kjøringer overskriver ikke redaksjonelle endringer.
+
 ## Endringer og kontroll
 
 Opprett en ny migrasjon med den låste CLI-en, test den lokalt og gjennomgå grants, RLS, fremmednøkler og oppgraderingsdata. Ikke endre migrasjoner som allerede er anvendt. Oppryddingsmigrasjonene stopper hvis gamle grants, priser eller opptak ikke er overført; de skal ikke omgås ved å slette data manuelt.

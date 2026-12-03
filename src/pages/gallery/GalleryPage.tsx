@@ -1,38 +1,76 @@
+import { useEffect, useState } from 'react'
 import { PageContainer } from '@/components/layout/page-container'
-import { gallerySections } from '@/features/gallery/data/gallery'
-import { getMediaUrl } from '@/features/media/media-url'
+import { listAlbums, type GalleryAlbum } from '@/features/gallery/api/gallery'
 
-const photos = [
-  { src: getMediaUrl('images/gruppebilder/skal_skal_ikke.webp'), alt: 'Gruppebilde fra Skal, skal ikke', label: 'Skal, skal ikke · 2026' },
-  { src: getMediaUrl('images/gruppebilder/objektivt_sett.webp'), alt: 'Gruppebilde fra Objektivt sett', label: 'Objektivt sett · 2025' },
-  { src: getMediaUrl('images/gruppebilder/best_foer.webp'), alt: 'Gruppebilde fra Best før', label: 'Best før · 2024' },
-  { src: getMediaUrl('images/gruppebilder/grevens_tid.webp'), alt: 'Gruppebilde fra Grevens tid', label: 'Grevens tid · 2023' },
-  { src: getMediaUrl('images/gruppebilder/kult.webp'), alt: 'Gruppebilde fra Kult', label: 'Kult · 2019' },
-  { src: getMediaUrl('images/gruppebilder/solidarisk.webp'), alt: 'Gruppebilde fra Solidarisk', label: 'Solidarisk · 2018' },
-]
+type GalleryState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; albums: GalleryAlbum[] }
+
+function isPreview(album: GalleryAlbum) {
+  return !album.publishedAt || Date.parse(album.publishedAt) > Date.now()
+}
 
 export function GalleryPage() {
+  const [state, setState] = useState<GalleryState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    listAlbums().then(
+      (albums) => { if (active) setState({ status: 'ready', albums }) },
+      (error) => {
+        console.error('Failed to load gallery', error)
+        if (active) setState({ status: 'error' })
+      },
+    )
+    return () => { active = false }
+  }, [attempt])
+
+  const albums = state.status === 'ready' ? state.albums : []
+  const groupPhotos = albums.find((album) => album.slug === 'gruppebilder')
+  const sections = albums.filter((album) => album.slug !== 'gruppebilder')
+
   return (
     <PageContainer title="Galleri" eyebrow="Gjennom årene" intro="Allerede publiserte bilder fra tidligere Abakusrevyer.">
-      <div className="grid gap-5 md:grid-cols-2">
-        {photos.map((photo) => (
-          <figure key={photo.src} className="group overflow-hidden rounded-lg border bg-card shadow-sm">
-            <img src={photo.src} alt={photo.alt} className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
-            <figcaption className="px-5 py-4 text-sm font-medium">{photo.label}</figcaption>
-          </figure>
-        ))}
-      </div>
-      {gallerySections.map((section) => (
-        <section key={section.name} className="mt-16">
+      {state.status === 'loading' && <p role="status" className="text-muted-foreground">Henter bilder …</p>}
+      {state.status === 'error' && (
+        <div role="alert">
+          <p>Vi fikk ikke hentet bildene akkurat nå.</p>
+          <button type="button" className="mt-2 text-primary underline" onClick={() => {
+            setState({ status: 'loading' })
+            setAttempt((value) => value + 1)
+          }}>Prøv igjen</button>
+        </div>
+      )}
+      {state.status === 'ready' && albums.length === 0 && (
+        <p role="status" className="text-muted-foreground">Det er ingen bilder i galleriet foreløpig.</p>
+      )}
+      {groupPhotos && (
+        <section aria-label={groupPhotos.title}>
+          {isPreview(groupPhotos) && <p className="mb-3 text-sm text-muted-foreground">Forhåndsvisning</p>}
+          <div className="grid gap-5 md:grid-cols-2">
+            {groupPhotos.photos.map((photo) => (
+              <figure key={photo.id} className="group overflow-hidden rounded-lg border bg-card shadow-sm">
+                <img src={photo.url} alt={photo.altText ?? 'Gruppebilde fra Abakusrevyen'} className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+                {photo.caption && <figcaption className="px-5 py-4 text-sm font-medium">{photo.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+      {sections.map((album) => (
+        <section key={album.id} className="mt-16">
           <div className="mb-7 flex items-center gap-5">
             <div className="h-px flex-1 bg-border" />
-            <h2 className="font-heading text-2xl font-semibold">{section.name}</h2>
+            <h2 className="font-heading text-2xl font-semibold">{album.title}</h2>
             <div className="h-px flex-1 bg-border" />
           </div>
+          {isPreview(album) && <p className="mb-3 text-sm text-muted-foreground">Forhåndsvisning</p>}
           <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
-            {section.images.map((src) => (
-              <a key={src} href={src} target="_blank" rel="noreferrer" className="group mb-3 block break-inside-avoid overflow-hidden rounded-xl bg-muted">
-                <img src={src} alt={`Bilde fra ${section.name}`} loading="lazy" className="w-full transition duration-300 group-hover:scale-[1.03]" />
+            {album.photos.map((photo) => (
+              <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer" aria-label={photo.altText || `Se bilde fra ${album.title}`} className="group mb-3 block break-inside-avoid overflow-hidden rounded-xl bg-muted">
+                <img src={photo.url} alt={photo.altText ?? `Bilde fra ${album.title}`} loading="lazy" className="w-full transition duration-300 group-hover:scale-[1.03]" />
               </a>
             ))}
           </div>

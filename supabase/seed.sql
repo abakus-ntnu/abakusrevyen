@@ -57,3 +57,64 @@ on conflict (revue_id) do nothing;
 insert into public.revues (year, slug, visible_from, is_current)
 values (2027, '2027', now(), not exists (select 1 from public.revues where is_current))
 on conflict (year) do nothing;
+
+-- Existing public gallery content. Existing albums are left to their editors.
+do $$
+declare
+  album record;
+  photo record;
+  album_id uuid;
+begin
+  for album in select * from (values
+    ('gruppebilder', 'Gruppebilder', 0, '', array[
+      'skal_skal_ikke.webp', 'objektivt_sett.webp', 'best_foer.webp',
+      'grevens_tid.webp', 'kult.webp', 'solidarisk.webp'
+    ]),
+    ('skal-skal-ikke', 'Skal, skal ikke', 1, 'skal_skal_ikke/', array[
+      'IMG_1014.webp', 'IMG_1028.webp', 'IMG_1038.webp', 'IMG_1056.webp', 'IMG_1077.webp', 'IMG_1094.webp',
+      'IMG_1102.webp', 'IMG_1119.webp', 'IMG_1127.webp', 'IMG_1142.webp', 'IMG_1150.webp', 'IMG_1164.webp',
+      'IMG_1187.webp', 'IMG_1228.webp', 'IMG_1278.webp', 'IMG_1283.webp', 'IMG_1301.webp', 'IMG_1308.webp'
+    ]),
+    ('objektivt-sett', 'Objektivt sett', 2, 'objektivt_sett/', array[
+      'IMG_0033.webp', 'IMG_0036.webp', 'IMG_0057.webp', 'IMG_0202.webp', 'IMG_0221.webp', 'IMG_0248.webp',
+      'IMG_0256.webp', 'IMG_0266.webp', 'IMG_0299.webp', 'IMG_0309.webp', 'IMG_0329.webp', 'IMG_0340.webp',
+      'IMG_0445.webp', 'IMG_0463.webp', 'IMG_0467.webp', 'IMG_0533.webp', 'IMG_0544.webp', 'IMG_0550.webp',
+      'IMG_0572.webp', 'IMG_0574.webp', 'IMG_0617.webp', 'IMG_0631.webp', 'IMG_0634.webp', 'IMG_0653.webp',
+      'IMG_0683.webp', 'IMG_0694.webp', 'IMG_0709.webp'
+    ]),
+    ('tidligere', 'Tidligere', 3, '', array[
+      'DSC01843.webp', 'DSC01856.webp', 'DSC01873.webp', 'DSCF7591.webp', 'DSCF7610.webp', 'DSCF7721.webp',
+      'DSCF7730.webp', 'DSCF7751.webp', 'DSCF7794.webp', 'DSCF7805.webp', 'DSCF7821.webp', 'DSC_0021.webp',
+      'DSC_1999.webp', 'DSC_2156.webp', 'DSC_2193.webp', 'P3050036.webp', 'P3170242.webp'
+    ])
+  ) as data(slug, title, sort_order, folder, filenames)
+  loop
+    album_id := null;
+    insert into public.gallery_albums (slug, title, sort_order, published_at)
+      values (album.slug, album.title, album.sort_order, now())
+      on conflict (slug) do nothing returning id into album_id;
+    if album_id is null then continue; end if;
+
+    for photo in
+      select filename, ordinality - 1 as position
+      from unnest(album.filenames) with ordinality as files(filename, ordinality)
+    loop
+      if album.slug = 'gruppebilder' then
+        insert into public.gallery_photos (album_id, storage_path, alt_text, caption, sort_order)
+        select album_id, 'images/gruppebilder/' || photo.filename, labels.alt, labels.caption, photo.position
+        from (values
+          ('skal_skal_ikke.webp', 'Gruppebilde fra Skal, skal ikke', 'Skal, skal ikke · 2026'),
+          ('objektivt_sett.webp', 'Gruppebilde fra Objektivt sett', 'Objektivt sett · 2025'),
+          ('best_foer.webp', 'Gruppebilde fra Best før', 'Best før · 2024'),
+          ('grevens_tid.webp', 'Gruppebilde fra Grevens tid', 'Grevens tid · 2023'),
+          ('kult.webp', 'Gruppebilde fra Kult', 'Kult · 2019'),
+          ('solidarisk.webp', 'Gruppebilde fra Solidarisk', 'Solidarisk · 2018')
+        ) as labels(filename, alt, caption)
+        where labels.filename = photo.filename;
+      else
+        insert into public.gallery_photos (album_id, storage_path, alt_text, sort_order)
+        values (album_id, 'images/gallery/' || album.folder || photo.filename, 'Bilde fra ' || album.title, photo.position);
+      end if;
+    end loop;
+  end loop;
+end $$;
