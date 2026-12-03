@@ -6,12 +6,12 @@ Databasen kjører i Supabase-testprosjektet `abakusrevyen.no` (`getffkktbyjusuyq
 
 ## Tabelloversikt
 
-Det finnes 25 tabeller i `public`, alle med RLS:
+Det finnes 26 tabeller i `public`, alle med RLS:
 
 | Område | Tabeller | Formål |
 | --- | --- | --- |
 | Konto | `profiles`, `student_verifications` | Profil/roller og fersk, serververifisert studentkvalifikasjon. Supabase Auth eier innloggingsidentitetene. |
-| Revy og forestillinger | `revues`, `revue_details`, `shows`, `ticket_links` | Årgang, navneslipp, hovedvideo/akter, tid/sted og lenker til fysiske billetter. |
+| Revy og forestillinger | `revues`, `revue_details`, `revue_leaders`, `shows`, `ticket_links` | Årgang, navneslipp, revystyre, hovedvideo/akter, tid/sted og lenker til fysiske billetter. |
 | Live og video | `streams`, `stream_playback`, `revue_videos`, `video_sources`, `cloudflare_video_sources`, `revue_playlists` | Live-metadata, privat live-input, opptak/småvideoer, offentlige YouTube-kilder, private Cloudflare-kilder og spilleliste. |
 | Salg og rettigheter | `revue_sales`, `revue_prices`, `revue_member_groups`, `orders`, `revue_access`, `order_refunds`, `stripe_events` | Revypass, prisgrupper, interne grupper, alle faktiske betalinger, varige rettigheter og leverandørhendelser/refusjoner. |
 | Chat | `chat_messages`, `chat_bans` | Meldinger, skjuling og utestengelser. |
@@ -23,6 +23,7 @@ To tidligere hjelpetabeller er slått sammen: YouTube-ID ligger på `video_sourc
 
 - `profiles.role` styrer redaksjon og moderering. En vanlig bruker kan lese egen profil og endre visningsnavn/avatar, men ikke rolle eller verifisering.
 - Synlig revy og avslørt navn er ulike tidspunkt: `revues.visible_from` og `name_reveal_at`. `revue_details` og publiserte videokilder følger navneslippet.
+- `revue_leaders` inneholder navn, verv og sortering for revystyret. Radene følger navneslippet og kan redigeres av redaktører; ikke legg inn kontaktopplysninger eller medlemslister.
 - `shows`, `ticket_links` og `streams` har egne synlighetsvinduer. Kjøpt rett avslører ikke en upublisert sending.
 - `revue_videos.published_at`, `video_sources.published_at`, kildeklarering og `revue_playlists.published_at` beskytter fremtidige lenker. Upubliserte eller ikke-klare YouTube-ID-er returneres ikke offentlig.
 - Redaktører kan se/redigere redaksjonelt innhold og slette YouTube-kilder. Cloudflare-ID-er er bare lesbare for admin/service role; ekstern opprydding krever serveroperasjon.
@@ -40,6 +41,10 @@ To tidligere hjelpetabeller er slått sammen: YouTube-ID ligger på `video_sourc
 Realtime leverer `message`, `message_hidden` og `message_restored` til private `chat:<stream-id>`-topics. Nettleseren har ikke lov til å sende egne Broadcast-hendelser. Reconnect og tilbakekalling må testes mot ekte Supabase Realtime i #131. En allerede åpen forbindelse får ikke nødvendigvis ny autorisasjon uten reconnect. Skjulte meldinger må også filtreres i UI der rader fortsatt returneres.
 
 Gallerialbum og innlegg har publiseringstid; bildefiler ligger i R2 og databasen lagrer filstier. Publiserte filer i en offentlig bucket kan åpnes av alle som kjenner adressen. Ikke bruk skjulte databaserader som beskyttelse for private medier. Se [medielagring](media-storage.md).
+
+Revystyret kan ha flere personer per årgang og lagres derfor som egne rader. Migrasjonen legger inn styreopplysninger for eksisterende årganger én gang. Seed legger dem bare inn samtidig som en ny årgang opprettes; eksisterende og slettede oppføringer endres ikke ved ny kjøring. Sesonger med to år er knyttet til det siste året. Den eldre overskriften som bare oppgir 2016, er ikke koblet til en revy uten bekreftelse.
+
+`getRevueContent` henter detaljer, styre, publiserte videoer og album som er knyttet til årgangen. Album må kobles via `gallery_albums.revue_id`; blandede album skal ikke knyttes til et tilfeldig år. Migrasjonen kobler eksisterende album med entydig år hvis de ikke allerede har en kobling. Album som opprettes senere, må kobles ved opprettelse. Bilder og album følger sine egne publiseringsregler.
 
 Galleriet henter album og bilder fra `gallery_albums` og `gallery_photos`. Albumet med slug `gruppebilder` vises i det egne feltet øverst; de andre vises som bildeseksjoner. Rekkefølgen styres av `sort_order`, og bildetekst og alternativ tekst lagres per bilde. Seeden legger inn eksisterende offentlige bilder bare når albumet mangler; senere kjøringer overskriver ikke redaksjonelle endringer. Albumene for 2025 og 2026 kobles til riktig revy når de opprettes; blandede album er ikke knyttet til én årgang.
 

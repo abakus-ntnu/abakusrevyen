@@ -35,6 +35,8 @@ jobs:
         run: pnpm typecheck
       - name: Database access rules
         run: pnpm test:db
+      - name: Revue content
+        run: pnpm test:revue-content
       - name: Lint
         run: pnpm lint
       - name: Gallery tests
