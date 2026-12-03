@@ -90,8 +90,13 @@ begin
   ) as data(slug, title, sort_order, folder, filenames)
   loop
     album_id := null;
-    insert into public.gallery_albums (slug, title, sort_order, published_at)
-      values (album.slug, album.title, album.sort_order, now())
+    insert into public.gallery_albums (slug, title, sort_order, published_at, revue_id)
+      values (album.slug, album.title, album.sort_order, now(),
+        (select id from public.revues where year = case album.slug
+          when 'skal-skal-ikke' then 2026
+          when 'objektivt-sett' then 2025
+          else null
+        end))
       on conflict (slug) do nothing returning id into album_id;
     if album_id is null then continue; end if;
 

@@ -25,6 +25,11 @@ const albums = (await db.query(`
   from public.gallery_albums a
   left join public.gallery_photos p on p.album_id = a.id
   group by a.slug order by a.slug`)).rows
+const albumYears = (await db.query(`
+  select a.slug, r.year
+  from public.gallery_albums a
+  left join public.revues r on r.id = a.revue_id
+  order by a.slug`)).rows
 const groupPhotos = (await db.query(`
   select p.storage_path, p.caption
   from public.gallery_photos p join public.gallery_albums a on a.id = p.album_id
@@ -44,6 +49,7 @@ const hidden = (await db.query(`
 await db.exec('reset role')
 await db.exec(`
   update public.gallery_albums set title = 'Redigert' where slug = 'tidligere';
+  update public.gallery_albums set revue_id = null where slug = 'objektivt-sett';
   delete from public.gallery_photos
     where album_id = (select id from public.gallery_albums where slug = 'tidligere')
       and sort_order = 0;
@@ -54,6 +60,8 @@ const editedAlbum = (await db.query(`
   from public.gallery_albums a
   left join public.gallery_photos p on p.album_id = a.id
   where a.slug = 'tidligere' group by a.title`)).rows[0]
+const unlinkedAlbum = (await db.query(`
+  select revue_id from public.gallery_albums where slug = 'objektivt-sett'`)).rows[0]
 await db.close()
 
 const failures = [
@@ -69,11 +77,17 @@ const failures = [
     { slug: 'skal-skal-ikke', photos: 18 },
     { slug: 'tidligere', photos: 17 },
   ]) && `expected four public gallery albums with 68 photos, got ${JSON.stringify(albums)}`,
+  JSON.stringify(albumYears) !== JSON.stringify([
+    { slug: 'gruppebilder', year: null },
+    { slug: 'objektivt-sett', year: 2025 },
+    { slug: 'skal-skal-ikke', year: 2026 },
+    { slug: 'tidligere', year: null },
+  ]) && 'only albums with an unambiguous year should be linked to revues',
   (groupPhotos[0]?.storage_path !== 'images/gruppebilder/skal_skal_ikke.webp'
     || groupPhotos[0]?.caption !== 'Skal, skal ikke · 2026')
     && 'group photos should retain their paths, captions and order',
   (hidden.albums !== 0 || hidden.photos !== 0) && 'draft albums and photos must be hidden from anonymous users',
-  (editedAlbum?.title !== 'Redigert' || editedAlbum?.photos !== 16)
+  (editedAlbum?.title !== 'Redigert' || editedAlbum?.photos !== 16 || unlinkedAlbum?.revue_id !== null)
     && 're-running the seed must not overwrite edits or restore deleted photos',
 ].filter(Boolean)
 console.log(failures.length ? failures.join('\n') : 'seed: 10 revues readable by anon')
