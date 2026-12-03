@@ -39,5 +39,7 @@ jobs:
         run: pnpm test:revue-content
       - name: Lint
         run: pnpm lint
+      - name: Gallery tests
+        run: pnpm test:gallery
       - name: Production build
         run: pnpm build

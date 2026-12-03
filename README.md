@@ -28,13 +28,14 @@ Nyttige kommandoer:
 ```sh
 pnpm typecheck
 pnpm lint
+pnpm test:gallery
 pnpm test:db
 pnpm test:revue-content
 pnpm build
 pnpm preview
 pnpm exec supabase --version
 
-# Kjør typekontroll, lint, revytest og bygg i én omgang
+# Kjør typekontroll, lint, galleri- og revytester og bygg i én omgang
 pnpm check
 ```
 

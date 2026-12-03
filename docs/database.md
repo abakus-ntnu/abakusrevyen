@@ -46,6 +46,8 @@ Revystyret kan ha flere personer per årgang og lagres derfor som egne rader. Mi
 
 `getRevueContent` henter detaljer, styre, publiserte videoer og album som er knyttet til årgangen. Album må kobles via `gallery_albums.revue_id`; blandede album skal ikke knyttes til et tilfeldig år. Migrasjonen kobler eksisterende album med entydig år hvis de ikke allerede har en kobling. Album som opprettes senere, må kobles ved opprettelse. Bilder og album følger sine egne publiseringsregler.
 
+Galleriet henter album og bilder fra `gallery_albums` og `gallery_photos`. Albumet med slug `gruppebilder` vises i det egne feltet øverst; de andre vises som bildeseksjoner. Rekkefølgen styres av `sort_order`, og bildetekst og alternativ tekst lagres per bilde. Seeden legger inn eksisterende offentlige bilder bare når albumet mangler; senere kjøringer overskriver ikke redaksjonelle endringer. Albumene for 2025 og 2026 kobles til riktig revy når de opprettes; blandede album er ikke knyttet til én årgang.
+
 ## Endringer og kontroll
 
 Opprett en ny migrasjon med den låste CLI-en, test den lokalt og gjennomgå grants, RLS, fremmednøkler og oppgraderingsdata. Ikke endre migrasjoner som allerede er anvendt. Oppryddingsmigrasjonene stopper hvis gamle grants, priser eller opptak ikke er overført; de skal ikke omgås ved å slette data manuelt.

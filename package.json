@@ -9,9 +9,10 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "test:gallery": "node --test src/features/gallery/api/gallery.test.mjs",
     "test:db": "node supabase/tests/access-rules.test.mjs && node supabase/tests/revue-leaders.test.mjs && node supabase/tests/seed.test.mjs",
     "test:revue-content": "node --test src/features/revues/api/revue-content.test.mjs",
-    "check": "pnpm typecheck && pnpm lint && pnpm test:revue-content && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm test:gallery && pnpm test:revue-content && pnpm build"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",
