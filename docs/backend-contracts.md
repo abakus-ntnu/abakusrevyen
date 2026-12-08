@@ -17,6 +17,19 @@ Betalt kan ikke gå tilbake til `pending`, `failed` eller `expired`. Refundert k
 
 Nye ordre har uforanderlige `price_type`, eventuell `eligibility_checked_at`, `terms_version`, `terms_accepted_at`, beløp/valuta og frister. `terms_accepted_at` er tidspunktet serveren mottok aksepten; Edge Function må fortsatt kontrollere at forespørselen representerer en faktisk kundehendelse. Gamle ordre får ikke oppdiktet historisk aksept eller prisgruppe.
 
+## Beslutning: E-post for fysiske billetter (#163)
+
+For fysiske forestillinger i 2027 planlegger vi eget billettsalg med Stripe Checkout og **Resend Pro** til ordrebekreftelser. Dette er separat fra digitalt revypass og `revue_access`. Revyen skal eie Resend-kontoen og kontrollere avsender og DNS selv. Løsningen skal ikke avhenge av Webkom eller Abakus sin e-postkonto. Avsenderdomenet må bekreftes før oppsett.
+
+Bruk gratisplanen til utvikling. Sett av 1–2 måneder med Pro fra billettslipp til siste behov for ettersending, til publisert pris på USD 20 per måned (USD 20–40 før avgifter). Pro har ingen dagsgrense; gratisplanens 100 per dag dekker ikke et slipp på opptil 400 enkeltordre. Pris og avsenderoppsett må verifiseres før salgsstart. Ingen konto, abonnement eller DNS er satt opp i denne endringen.
+
+- Etter bekreftet Stripe-betaling oppretter vi billettene og én utsendingsjobb per ordre i samme databasetransaksjon. Ordresiden viser billettene uavhengig av e-post.
+- Send én ordrebekreftelse med privat lenke til alle QR-billettene. Ved timeout kan samme forespørsel prøves på nytt med samme idempotensnøkkel innen 24 timer. Etter det må vi avstemme før vi sender på nytt.
+- Admin skal se alle betalte ordre, også de som mangler utsendingsjobb, og kunne sende de samme billettene på nytt. Verifiser leveringshendelser og skill mellom akseptert av Resend, akseptert av mottakers e-postserver og avvist. Akseptert av mottakers server er ikke en garanti for plass i innboksen.
+- Før salg: simuler 400 betalte enkeltordre med rom for ettersendinger, test feil og prøv den faktiske avsenderen mot NTNU, Gmail og Outlook.
+
+Gjennomføring: [#163](https://github.com/abakus-ntnu/abakusrevyen/issues/163). Se [Resend-priser](https://resend.com/pricing?product=transactional), [idempotens](https://resend.com/docs/dashboard/emails/idempotency-keys) og [webhook-verifisering](https://resend.com/docs/webhooks/verify-webhooks-requests).
+
 ## Refusjon (#133)
 
 For frivillig avbestilling: registrer mottatt forespørsel ved å sette `orders.refund_requested_at`, som databasen tidfester. Kall `order_cancellation_allowed(order_id)` og bruk fristen for første forestilling i hele revyen, inklusive to timer før start. Behandling kan skje senere hvis forespørselen kom innen fristen. En betalt fredag etter torsdagspremiere får ikke ny frist.
