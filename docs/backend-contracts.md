@@ -4,6 +4,8 @@ Databasen gir avgrensede kontroller og atomisk checkout-klargjøring. Edge Funct
 
 ## Checkout og betaling (#121/#133)
 
+Stripe er planen for betaling, men konto og avtale må avklares med økans før reelle betalinger. Under utvikling kan Stripe CLI brukes til å opprette en midlertidig [sandkasse uten konto](https://docs.stripe.com/cli/sandbox). Den utløper etter sju dager hvis den ikke knyttes til en konto. Lagre kode og skript for å opprette testdata på nytt; en ny sandkasse får nye ID-er og nøkler. Bruk bare testdata, og hold API-nøkler og webhook-hemmeligheter utenfor repoet og klientkoden. Ingen Stripe-konto eller sandkasse er satt opp som del av denne planen.
+
 1. Verifiser Supabase-sessionen på serveren. Velg bruker-ID fra den verifiserte identiteten, aldri fra en uverifisert body-parameter.
 2. Vis gjeldende pris, avbestillingsfrist og vilkår fra revyen. Send versjonen kunden faktisk så og et uttrykkelig akseptvalg til serveren. Ikke oppgi `true` på kundens vegne.
 3. Kall service-only `prepare_revue_checkout(_user_id, _revue_id, _terms_version, _accept_terms)`. Den returnerer én ordre med riktig prisgruppe, beløp, valuta, vilkårsversjon og frister. Manglende pris, skjult revy, stengt salg, gammel vilkårsversjon eller eksisterende rett/betaling gir avslag.
