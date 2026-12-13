@@ -21,11 +21,11 @@ shadcn/ui ble satt opp med CLI **4.21.1** og et nøytralt utgangspunkt. Tokens o
 Legg til nye shadcn-komponenter etter hvert som vi trenger dem:
 
 ```sh
-pnpm exec shadcn add dialog
-pnpm exec shadcn add input label textarea
+pnpm dlx shadcn@4.21.1 add dialog
+pnpm dlx shadcn@4.21.1 add input label textarea
 ```
 
-CLI-en legger komponentene i `src/components/ui` og oppdaterer nødvendige avhengigheter. Vi bruker den låste CLI-en fra prosjektet, så kommandoene trenger ikke `@latest`. Se også den korte forklaringen i `src/components/ui/README.md`.
+CLI-en legger komponentene i `src/components/ui` og oppdaterer nødvendige avhengigheter. Vi kjører CLI-en med `pnpm dlx` og en fast versjon i stedet for å ha den som avhengighet. Den drar med seg nesten 300 pakker som appen ikke trenger. CSS-variantene som komponentene bruker, ligger i `src/styles/shadcn.css`. Fjern importen av `shadcn/tailwind.css` hvis CLI-en legger den tilbake. Se også den korte forklaringen i `src/components/ui/README.md`.
 
 `src/app/router.tsx` er den sentrale ruteren. Den bruker React Router Data Mode med `createBrowserRouter`, et felles layout og egne sider. Aliaset `@/` peker på `src/` i både Vite og TypeScript. «Fant ikke siden» er en klientrute; en statisk SPA-host vil derfor returnere HTML med status 200. Vi trenger verken SSR eller Pages Functions for dette appskallet.
 
@@ -145,14 +145,14 @@ Kildene ble kontrollert 6. oktober 2026. De stabile versjonene ligger i `pnpm-lo
 | --- | --- |
 | Node.js LTS | 24.21.0 |
 | pnpm | 12.9.1 |
-| Vite | 8.3.2 |
+| Vite | 8.3.8 |
 | React | 19.3.0 |
 | React DOM | 19.3.0 |
 | TypeScript | 7.0.2 |
-| React Router | 8.4.0 |
+| React Router | 8.5.4 |
 | Tailwind CSS | 4.3.3 |
 | `@tailwindcss/vite` | 4.3.3 |
-| shadcn | 4.21.1 |
+| shadcn CLI (via `pnpm dlx`) | 4.21.1 |
 | `@supabase/supabase-js` | 2.117.2 |
 | Supabase CLI | 2.121.0 |
 | Oxlint | 1.86.0 |
