@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Valgt i arkitekturen, ikke satt opp | Cloudflare Pages, Cloudflare Stream og Supabase | README og [deployplanen](deployment.md) beskriver ønsket bruk. Ingen av integrasjonene er opprettet eller koblet til appen. |
 | Valgt og delvis koblet til | Cloudflare R2 | Testbucketen leverer de allerede publiserte bildene til appen. Produksjonsbucket, eget domene, tilgangsansvar og eventuell backupflyt gjenstår. R2 er ikke en Stream-erstatning. |
-| Vurderes | Mollie, Stripe, Vipps direkte og Adyen | Ingen betalingsleverandør eller betalingsflyt er valgt. |
+| Planlagt, ikke satt opp | Stripe | Planen er formidlet til økans. Konto, avtale, betalingsmåter og utbetalinger må fortsatt avklares i [#120](https://github.com/abakus-ntnu/abakusrevyen/issues/120). Mollie, Vipps direkte og Adyen er alternativene vi har sammenlignet med. |
 | Reservealternativ | GitHub Pages | Den gamle nettsiden ligger der ifølge repoets dokumentasjon. Det er ikke besluttet at v2 skal bruke Pages, og det må avklares mot GitHubs vilkår før produksjon. |
 
 Appen er foreløpig et klientrendret Vite-skall. Den har ikke autentisering, database, chat, videoopplasting, betaling eller produksjonsdeploy. Kostnadsscenarioene er derfor modeller, ikke målinger eller løfter om kapasitet.
@@ -125,7 +125,7 @@ Kilde for tall og håndtering: [Realtime limits](https://supabase.com/docs/guide
 
 ## Betaling
 
-Betalingsleverandør er ikke valgt. Sammenligningen er for netbetaling; eventuelle billettsystemer kan allerede tilby betaling og gjøre egen integrasjon unødvendig. Priser under er bare det leverandørens offentlige sider faktisk viser. De er ikke norske tilbud til Abakusrevyen.
+Stripe er planen, men konto og avtale må avklares med økans før reelle betalinger ([#120](https://github.com/abakus-ntnu/abakusrevyen/issues/120)). Sammenligningen under er fra 16. oktober 2026 og gjelder netbetaling; eventuelle billettsystemer kan allerede tilby betaling og gjøre egen integrasjon unødvendig. Priser under er bare det leverandørens offentlige sider faktisk viser. De er ikke norske tilbud til Abakusrevyen.
 
 | Alternativ | Tilgjengelighet og aktivering | Offentlig pris som kan verifiseres | Utbetaling / fast kostnad | Uavklart |
 | --- | --- | --- | --- | --- |
