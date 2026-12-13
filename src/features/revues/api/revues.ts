@@ -5,6 +5,7 @@ import { getSupabaseClient } from '@/lib/supabase/client'
 
 export type Revue = {
   year: number
+  slug: string
   title: string
   logo: string | null
   isPreview: boolean
@@ -20,12 +21,13 @@ export async function listRevues(): Promise<Revue[]> {
 
   const { data, error } = await supabase
     .from('revues')
-    .select(`year, visible_from, name_reveal_at, revue_details(name, poster_path), revue_videos(${revueVideoColumns}), revue_playlists(youtube_playlist_id, published_at)`)
+    .select(`year, slug, visible_from, name_reveal_at, revue_details(name, poster_path), revue_videos(${revueVideoColumns}), revue_playlists(youtube_playlist_id, published_at)`)
     .order('year', { ascending: false })
   if (error) throw error
 
-  return data.flatMap(({ year, visible_from: visibleFrom, name_reveal_at: nameRevealAt, revue_details: details, revue_videos: videos, revue_playlists: playlist }) => details ? [{
+  return data.flatMap(({ year, slug, visible_from: visibleFrom, name_reveal_at: nameRevealAt, revue_details: details, revue_videos: videos, revue_playlists: playlist }) => details ? [{
     year,
+    slug,
     title: details.name,
     logo: details.poster_path ? getMediaUrl(details.poster_path) : null,
     isPreview: isRevuePreview(visibleFrom, nameRevealAt, true),

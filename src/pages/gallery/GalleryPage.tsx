@@ -1,8 +1,6 @@
-import { useReducer, useRef } from 'react'
 import { PageContainer } from '@/components/layout/page-container'
+import { AlbumGrid } from '@/features/gallery/AlbumGrid'
 import { listAlbums, type GalleryAlbum } from '@/features/gallery/api/gallery'
-import { PhotoViewer } from '@/features/gallery/PhotoViewer'
-import { viewerReducer } from '@/features/gallery/viewer-state'
 import { useResource } from '@/hooks/use-resource'
 
 function isPreview(album: GalleryAlbum) {
@@ -11,8 +9,6 @@ function isPreview(album: GalleryAlbum) {
 
 export function GalleryPage() {
   const { state, retry } = useResource(listAlbums)
-  const [viewer, dispatch] = useReducer(viewerReducer, null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
 
   const albums = state.status === 'ready' ? state.data : []
   const groupPhotos = albums.find((album) => album.slug === 'gruppebilder')
@@ -51,19 +47,9 @@ export function GalleryPage() {
             <div className="h-px flex-1 bg-border" />
           </div>
           {isPreview(album) && <p className="mb-3 text-sm text-muted-foreground">Forhåndsvisning</p>}
-          <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
-            {album.photos.map((photo, index) => (
-              <button key={photo.id} type="button" aria-label={photo.altText ? `Se bildet: ${photo.altText}` : `Se bilde fra ${album.title}`} className="group mb-3 block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-xl bg-muted" onClick={(event) => {
-                triggerRef.current = event.currentTarget
-                dispatch({ type: 'open', album, index })
-              }}>
-                <img src={photo.url} alt={photo.altText ?? `Bilde fra ${album.title}`} loading="lazy" className="w-full transition duration-300 group-hover:scale-[1.03]" />
-              </button>
-            ))}
-          </div>
+          <AlbumGrid album={album} />
         </section>
       ))}
-      <PhotoViewer viewer={viewer} dispatch={dispatch} triggerRef={triggerRef} />
     </PageContainer>
   )
 }
