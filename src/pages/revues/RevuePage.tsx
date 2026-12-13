@@ -136,24 +136,17 @@ function RevueNavigation({ revues, year }: { revues: Revue[]; year: number }) {
   ]
 
   return (
-    <nav aria-label="Flere revyer">
-      <div className="flex flex-col sm:flex-row">
-        {neighbours.map(({ label, revue }) => {
-          if (!revue) return null
-          const { colors } = getPoster(revue.slug)
-          return (
-            <Link key={label} to={`/revyer/${revue.slug}`} style={{ backgroundColor: colors.background, color: colors.foreground, outlineColor: colors.foreground }} className="group flex flex-1 items-center gap-5 px-4 py-8 focus-visible:outline-2 focus-visible:-outline-offset-8 sm:px-6 lg:px-12">
-              {revue.logo && <img src={revue.logo} alt="" loading="lazy" className="size-28 object-contain sm:size-40" />}
-              <span>
-                <span className="block">{label}</span>
-                <span className="block text-balance text-xl font-semibold leading-tight underline-offset-4 group-hover:underline sm:text-2xl">{revue.title}</span>
-                <span className="block">{revue.year}</span>
-              </span>
-            </Link>
-          )
-        })}
+    <nav aria-label="Flere revyer" className="border-t px-4 py-10 sm:px-6 sm:py-14 lg:px-12">
+      <div className="flex flex-wrap justify-between gap-x-10 gap-y-8">
+        {neighbours.map(({ label, revue }) => revue && (
+          <Link key={label} to={`/revyer/${revue.slug}`} className={cn('group', label === 'Neste revy' && 'ms-auto text-end')}>
+            <span className="block text-muted-foreground">{label}</span>
+            <span className="mt-1 block text-balance text-2xl font-semibold leading-tight tracking-tight underline-offset-4 group-hover:underline sm:text-3xl">{revue.title}</span>
+            <span className="mt-1 block text-muted-foreground">{revue.year}</span>
+          </Link>
+        ))}
       </div>
-      <p className="py-8 text-center"><Link to="/revyer" className="inline-block py-2 font-medium underline underline-offset-4 hover:decoration-2">Se alle revyene</Link></p>
+      <p className="mt-10 text-center"><Link to="/revyer" className="inline-block py-2 font-medium underline underline-offset-4 hover:decoration-2">Se alle revyene</Link></p>
     </nav>
   )
 }
