@@ -14,6 +14,7 @@ import { LivestreamPage } from '@/pages/livestream/LivestreamPage'
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage'
 import { PrivacyPage } from '@/pages/privacy/PrivacyPage'
 import { RecruitmentPage } from '@/pages/recruitment/RecruitmentPage'
+import { RevuePage } from '@/pages/revues/RevuePage'
 import { RevuesPage } from '@/pages/revues/RevuesPage'
 
 export const router = createBrowserRouter([
@@ -60,6 +61,11 @@ export const router = createBrowserRouter([
         path: 'revyer',
         element: <RevuesPage />,
         handle: { title: 'Tidligere revyer' },
+      },
+      {
+        path: 'revyer/:slug',
+        element: <RevuePage />,
+        handle: { title: 'Revy' },
       },
       {
         path: 'kontakt',

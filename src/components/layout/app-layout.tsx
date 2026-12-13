@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Outlet, useMatches } from 'react-router'
+import { Outlet, ScrollRestoration, useMatches } from 'react-router'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 
@@ -25,6 +25,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <ScrollRestoration />
     </div>
   )
 }
