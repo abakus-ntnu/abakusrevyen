@@ -98,3 +98,13 @@ test('viewer resets zoom when navigating and closes', () => {
   assert.equal(viewer.viewerReducer(zoomed, { type: 'toggle-zoom' }).zoomed, false)
   assert.equal(viewer.viewerReducer(zoomed, { type: 'close' }), null)
 })
+
+test('photo rows always fill the six-column grid', async () => {
+  const { photoSpan } = await server.ssrLoadModule('/src/features/gallery/photo-span.ts')
+  const spans = (total) => Array.from({ length: total }, (_, index) => photoSpan(index, total))
+  assert.deepEqual(spans(6), [6, 3, 3, 2, 2, 2])
+  assert.deepEqual(spans(2), [6, 6])
+  for (let total = 1; total <= 30; total++) {
+    assert.equal(spans(total).reduce((sum, span) => sum + span, 0) % 6, 0)
+  }
+})

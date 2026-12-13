@@ -12,7 +12,7 @@ export type Revue = {
   videos: Array<{ label: string; url: string; isPreview: boolean }>
 }
 
-const videoLabels: Record<string, string> = { full: 'Se forestillingen', act_1: 'Se akt 1', act_2: 'Se akt 2' }
+export const videoLabels: Record<string, string> = { full: 'Se forestillingen', act_1: 'Se akt 1', act_2: 'Se akt 2' }
 
 // Revues the visitor may see; RLS hides unrevealed names and unpublished videos.
 export async function listRevues(): Promise<Revue[]> {
